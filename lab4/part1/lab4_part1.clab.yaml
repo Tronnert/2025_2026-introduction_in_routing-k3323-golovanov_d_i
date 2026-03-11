@@ -1,0 +1,83 @@
+name: lab4_part1
+prefix: ""
+
+topology:
+  nodes:
+    routerNY:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/ny.rsc
+
+    routerLND:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/lnd.rsc
+
+    routerHKI:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/hki.rsc
+
+    routerLBN:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/lbn.rsc
+
+    routerSPB:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/spb.rsc
+
+    routerSVL:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/svl.rsc
+
+    pc1:
+      kind: linux
+      image: dima/alpine-pc:latest
+      binds:
+        - ../../setups/setup_alpine_ssh.sh:/tmp/setup_ssh.sh
+        - ../../setups/setup_ip_dhcp.sh:/tmp/setup_ip_dhcp.sh
+        - ../../routerlab1.pub:/tmp/routerlab1.pub
+      exec:
+        - sh /tmp/setup_ssh.sh
+        - sh /tmp/setup_ip_dhcp.sh eth1
+
+    pc2:
+      kind: linux
+      image: dima/alpine-pc:latest
+      binds:
+        - ../../setups/setup_alpine_ssh.sh:/tmp/setup_ssh.sh
+        - ../../setups/setup_ip_dhcp.sh:/tmp/setup_ip_dhcp.sh
+        - ../../routerlab1.pub:/tmp/routerlab1.pub
+      exec:
+        - sh /tmp/setup_ssh.sh
+        - sh /tmp/setup_ip_dhcp.sh eth1
+
+    pc3:
+      kind: linux
+      image: dima/alpine-pc:latest
+      binds:
+        - ../../setups/setup_alpine_ssh.sh:/tmp/setup_ssh.sh
+        - ../../setups/setup_ip_dhcp.sh:/tmp/setup_ip_dhcp.sh
+        - ../../routerlab1.pub:/tmp/routerlab1.pub
+      exec:
+        - sh /tmp/setup_ssh.sh
+        - sh /tmp/setup_ip_dhcp.sh eth1
+
+  links:
+    - endpoints: ["routerNY:eth1","pc1:eth1"]
+    - endpoints: ["routerSPB:eth1","pc2:eth1"]
+    - endpoints: ["routerSVL:eth1","pc3:eth1"]    
+
+    - endpoints: ["routerNY:eth2","routerLND:eth1"]
+    - endpoints: ["routerLND:eth2","routerHKI:eth1"]
+    - endpoints: ["routerHKI:eth2","routerSPB:eth2"]
+
+    - endpoints: ["routerLND:eth3","routerLBN:eth1"]
+    - endpoints: ["routerHKI:eth3","routerLBN:eth2"]
+
+    - endpoints: ["routerLBN:eth3","routerSVL:eth2"]
+
+

@@ -1,0 +1,53 @@
+name: lab1
+prefix: ""
+
+topology:
+  nodes:
+    router1:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/router1.rsc
+
+    switch1:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/switch1.rsc
+
+    switch21:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/switch21.rsc
+
+    switch22:
+      kind: mikrotik_ros
+      image: vrnetlab/mikrotik_routeros:7.20.6
+      startup-config: configs/switch22.rsc
+
+    pc1:
+      kind: linux
+      image: dima/alpine-pc:latest
+      binds:
+        - ../setups/setup_alpine_ssh.sh:/tmp/setup_ssh.sh
+        - ../setups/setup_ip_dhcp.sh:/tmp/setup_ip_dhcp.sh
+        - ../routerlab1.pub:/tmp/routerlab1.pub
+      exec:
+        - sh /tmp/setup_ssh.sh
+        - sh /tmp/setup_ip_dhcp.sh eth1
+
+    pc2:
+      kind: linux
+      image: dima/alpine-pc:latest
+      binds:
+        - ../setups/setup_alpine_ssh.sh:/tmp/setup_ssh.sh
+        - ../setups/setup_ip_dhcp.sh:/tmp/setup_ip_dhcp.sh
+        - ../routerlab1.pub:/tmp/routerlab1.pub
+      exec:
+        - sh /tmp/setup_ssh.sh
+        - sh /tmp/setup_ip_dhcp.sh eth1
+
+  links:
+    - endpoints: ["router1:eth1","switch1:eth1"]
+    - endpoints: ["switch1:eth2","switch21:eth1"]
+    - endpoints: ["switch1:eth3","switch22:eth1"]
+    - endpoints: ["switch21:eth2","pc1:eth1"]
+    - endpoints: ["switch22:eth2","pc2:eth1"]
